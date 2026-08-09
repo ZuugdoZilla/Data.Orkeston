@@ -1,5 +1,12 @@
 import { StorageAdapter } from '../adapters/base.ts';
 import { randomUUID } from 'node:crypto';
+import { 
+  SearchOptions, 
+  SearchResult, 
+  GlobalSearchResult,
+  searchCollection, 
+  searchGlobal 
+} from './search.ts';
 
 export class JsonEngine {
   private state: Record<string, any[]> = {};
@@ -74,5 +81,48 @@ export class JsonEngine {
     items.splice(index, 1);
     await this.save();
     return true;
+  }
+
+  // ============================================
+  // Búsqueda Avanzada
+  // ============================================
+
+  /**
+   * Búsqueda avanzada en una colección con filtros, operadores, paginación y ordenamiento
+   */
+  search(collection: string, options: SearchOptions): SearchResult<any> {
+    const items = this.getCollection(collection);
+    return searchCollection(items, options);
+  }
+
+  /**
+   * Búsqueda global de texto en todas las colecciones o en colecciones específicas
+   */
+  searchGlobal(query: string, collections?: string[]): GlobalSearchResult[] {
+    return searchGlobal(this.state, query, collections);
+  }
+
+  /**
+   * Obtener estadísticas de una colección
+   */
+  getCollectionStats(collection: string): {
+    count: number;
+    fields: string[];
+    sample: any | null;
+  } {
+    const items = this.getCollection(collection);
+    const fields = new Set<string>();
+    
+    for (const item of items) {
+      for (const key of Object.keys(item)) {
+        fields.add(key);
+      }
+    }
+
+    return {
+      count: items.length,
+      fields: Array.from(fields),
+      sample: items[0] || null,
+    };
   }
 }

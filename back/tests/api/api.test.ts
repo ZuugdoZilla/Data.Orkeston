@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { JsonEngine } from '../../src/core/engine.ts';
-import { CacheAdapter } from '../../src/adapters/cache.ts';
-import { parseQuery } from '../../src/server/utils.ts';
+import { JsonEngine } from '../../core/engine.ts';
+import { CacheAdapter } from '../../adapters/cache.ts';
+import { parseQuery } from '../../server/utils.ts';
 
 test('JsonEngine: Full API CRUD Flow', async () => {
   // Usamos el adaptador en memoria para pruebas rápidas de API

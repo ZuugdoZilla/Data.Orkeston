@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { CacheAdapter } from '../../src/adapters/cache.ts';
+import { CacheAdapter } from '../../adapters/cache.ts';
 
 test('CacheAdapter: Should write, read, and deep clone data', async () => {
   const adapter = new CacheAdapter<any>();

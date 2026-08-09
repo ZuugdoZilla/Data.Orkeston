@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { FileSystemAdapter } from '../../src/adapters/filesystem.ts';
+import { FileSystemAdapter } from '../../adapters/filesystem.ts';
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';

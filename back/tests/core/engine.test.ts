@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { JsonEngine } from '../../src/core/engine.ts';
-import { CacheAdapter } from '../../src/adapters/cache.ts';
+import { JsonEngine } from '../../core/engine.ts';
+import { CacheAdapter } from '../../adapters/cache.ts';
 
 test('JsonEngine: Múltiples colecciones independientes', async () => {
   const adapter = new CacheAdapter<any>();

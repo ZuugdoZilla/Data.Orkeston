@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { CacheAdapter } from '../../src/adapters/cache.ts';
+import { CacheAdapter } from '../../adapters/cache.ts';
 
 test('CacheAdapter: Estrés - Escrituras/Lecturas rápidas', async () => {
   const adapter = new CacheAdapter<{counter: number}>();

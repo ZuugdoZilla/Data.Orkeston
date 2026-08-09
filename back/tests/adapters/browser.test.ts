@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { BrowserStorageAdapter } from '../../src/adapters/browser.ts';
+import { BrowserStorageAdapter } from '../../adapters/browser.ts';
 
 test('BrowserStorageAdapter: Should fallback to memory mock and interact with localStorage', async () => {
   // Mockeamos localStorage en el entorno de Node

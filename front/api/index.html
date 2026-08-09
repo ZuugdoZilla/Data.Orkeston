@@ -79,14 +79,14 @@
           </div>
         </section>
 
-        <!-- Endpoints Section -->
-        <section class="endpoints-section" id="endpointsSection">
-          <h2>Endpoints</h2>
-          <div id="endpointsList"></div>
-        </section>
+       
 
         <!-- Request Tester -->
         <section class="request-tester" id="requestTester">
+          <div class="selected-collection" id="selectedCollection" style="display: none;">
+            <span class="selected-icon">📂</span>
+            <span class="selected-name" id="selectedCollectionName"></span>
+          </div>
           <div class="tester-header">
             <h2>Probar API</h2>
             <button class="btn btn-secondary" onclick="clearTester()">Limpiar</button>
@@ -154,6 +154,12 @@
             </div>
             <pre class="response-body" id="responseBody">// La respuesta aparecerá aquí</pre>
           </div>
+        </section>
+
+         <!-- Endpoints Section -->
+        <section class="endpoints-section" id="endpointsSection">
+          <h2>Endpoints</h2>
+          <div id="endpointsList"></div>
         </section>
       </main>
     </div>

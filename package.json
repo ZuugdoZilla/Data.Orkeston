@@ -6,16 +6,17 @@
   "type": "module",
   "scripts": {
     "build": "tsc",
-    "start": "npx tsx src/index.ts",
+    "start": "npx tsx back/index.ts",
     "start:dist": "node dist/index.js",
-    "dev": "npx tsx --watch src/index.ts",
-    "test": "npx tsx --test tests/**/*.test.ts",
-    "test:adapters": "npx tsx --test tests/adapters/*.test.ts",
-    "test:api": "npx tsx --test tests/api/*.test.ts",
-    "test:core": "npx tsx --test tests/core/*.test.ts",
-    "test:stress": "npx tsx --test tests/stress/*.test.ts",
-    "test:integration": "npx tsx --test tests/integration/*.test.ts",
-    "test:all": "npx tsx --test tests/**/*.test.ts"
+    "dev": "npx tsx --watch back/index.ts",
+    "test": "npx tsx --test back/tests/**/*.test.ts",
+    "test:adapters": "npx tsx --test back/tests/adapters/*.test.ts",
+    "test:api": "npx tsx --test back/tests/api/*.test.ts",
+    "test:core": "npx tsx --test back/tests/core/*.test.ts",
+    "test:stress": "npx tsx --test back/tests/stress/*.test.ts",
+    "test:integration": "npx tsx --test back/tests/integration/*.test.ts",
+    "test:all": "npx tsx --test back/tests/**/*.test.ts",
+    "test:front": "npx tsx --test front/tests/**/*.test.ts"
   },
   "keywords": [
     "json",

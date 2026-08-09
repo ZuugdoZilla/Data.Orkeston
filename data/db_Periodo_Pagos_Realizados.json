@@ -1,0 +1,26 @@
+{
+  "Pagos": [
+    {
+      "id": "addb8c85-f263-465c-9046-fef948e88577",
+      "name": "Alice",
+      "age": 30
+    },
+    {
+      "id": "5cd84292-6a3f-4697-b76b-a0dfb862f51f",
+      "name": "Bob",
+      "age": 25
+    }
+  ],
+  "PagosPendientes": [
+    {
+      "id": "addb8c85-f263-465c-9046-fef948e88577",
+      "name": "Alice",
+      "age": 30
+    },
+    {
+      "id": "5cd84292-6a3f-4697-b76b-a0dfb862f51f",
+      "name": "Bob",
+      "age": 25
+    }
+  ]
+}

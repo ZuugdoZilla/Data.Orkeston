@@ -100,7 +100,8 @@ class ApiDocumentation {
     for (let dbIdx = 0; dbIdx < this.databases.length; dbIdx++) {
       const db = this.databases[dbIdx];
       const dbName = db.name !== undefined ? String(db.name) : '';
-      const displayName = db.displayName || dbName || 'db (default)';
+      const rawDisplayName = db.displayName || dbName;
+      const displayName = this.formatDbName(rawDisplayName) || 'db (default)';
       const collections = db.collections || [];
       
       console.log('[App] DB:', dbIdx, displayName, 'collections:', collections.length);
@@ -136,11 +137,12 @@ class ApiDocumentation {
         for (let colIdx = 0; colIdx < collections.length; colIdx++) {
           const col = collections[colIdx];
           const colName = col.name !== undefined ? String(col.name) : String(col);
+          const colDisplayName = this.formatName(colName);
           const count = col.count !== undefined ? col.count : '?';
           
           const item = document.createElement('div');
           item.className = 'collection-item';
-          item.innerHTML = '<span class="col-name">' + colName + '</span><span class="count">' + count + '</span>';
+          item.innerHTML = '<span class="col-name">' + colDisplayName + '</span><span class="count">' + count + '</span>';
           
           // Closure para capturar los índices
           (function(di, ci) {
@@ -196,6 +198,13 @@ class ApiDocumentation {
     console.log('[App] URL:', url);
     document.getElementById('requestUrl').value = url;
     document.getElementById('requestMethod').value = 'GET';
+    
+    // Mostrar nombre de colección formateado
+    const formattedDbName = this.formatDbName(dbName);
+    const formattedColName = this.formatName(colName);
+    const displayText = formattedDbName ? (formattedDbName + ' / ' + formattedColName) : formattedColName;
+    document.getElementById('selectedCollectionName').textContent = displayText;
+    document.getElementById('selectedCollection').style.display = 'flex';
     
     // Ejecutar request
     sendRequest();
@@ -310,6 +319,44 @@ class ApiDocumentation {
     var colors = { GET: '#3fb950', POST: '#58a6ff', PUT: '#d29922', PATCH: '#a371f7', DELETE: '#f85149' };
     return colors[method] || '#e6edf3';
   }
+
+  /**
+   * Formatea el nombre de la base de datos para mostrar en el menú
+   * Quita el prefijo "db_" o "db" y reemplaza "_" con espacios
+   */
+  formatDbName(name) {
+    if (!name) return '';
+    
+    // Quitar prefijo db_ o db
+    var formatted = name.replace(/^db_/i, '').replace(/^db/i, '');
+    
+    // Reemplazar _ con espacios
+    formatted = formatted.replace(/_/g, ' ');
+    
+    // Capitalizar primera letra de cada palabra
+    formatted = formatted.replace(/\b\w/g, function(char) {
+      return char.toUpperCase();
+    });
+    
+    return formatted.trim();
+  }
+
+  /**
+   * Formatea el nombre para mostrar (reemplaza _ con espacios y capitaliza)
+   */
+  formatName(name) {
+    if (!name) return '';
+    
+    // Reemplazar _ con espacios
+    var formatted = name.replace(/_/g, ' ');
+    
+    // Capitalizar primera letra de cada palabra
+    formatted = formatted.replace(/\b\w/g, function(char) {
+      return char.toUpperCase();
+    });
+    
+    return formatted.trim();
+  }
 }
 
 // Funciones globales
@@ -385,6 +432,7 @@ function clearTester() {
   document.getElementById('requestBody').value = '';
   document.getElementById('responseBody').textContent = '// La respuesta aparecerá aquí';
   document.getElementById('responseMeta').innerHTML = '';
+  document.getElementById('selectedCollection').style.display = 'none';
 }
 
 function addKvRow(editorId) {

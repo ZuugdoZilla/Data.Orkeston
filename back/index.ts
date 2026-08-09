@@ -12,7 +12,7 @@ const PORT = process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR 
   ? path.resolve(process.cwd(), process.env.DATA_DIR) 
   : path.resolve(process.cwd(), 'data');
-const PUBLIC_DIR = path.resolve(process.cwd(), 'public');
+const PUBLIC_DIR = path.resolve(process.cwd(), 'front/api');
 
 async function bootstrap() {
   // 2. Inicializar el Motor Multi-Base de Datos

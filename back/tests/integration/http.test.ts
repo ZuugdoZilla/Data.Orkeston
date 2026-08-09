@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert';
 import * as http from 'node:http';
-import { JsonEngine } from '../../src/core/engine.ts';
-import { CacheAdapter } from '../../src/adapters/cache.ts';
-import { handleRequest } from '../../src/server/router.ts';
+import { JsonEngine } from '../../core/engine.ts';
+import { CacheAdapter } from '../../adapters/cache.ts';
+import { handleRequest } from '../../server/router.ts';
 
 // Helper para hacer requests HTTP al servidor de prueba
 const request = (server: http.Server, method: string, path: string, body?: any): Promise<{status: number; data: any}> => {
@@ -116,17 +116,19 @@ test('HTTP Integration: Query Parameters (filter, sort, pagination)', async () =
     assert.strictEqual(sortRes.data[0].name, 'Date');
     assert.strictEqual(sortRes.data[3].name, 'Apple');
     
-    // Test: Paginación
+    // Test: Paginación (ahora retorna objeto con data, total, page, etc.)
     const pageRes = await request(server, 'GET', '/api/products?_page=1&_limit=2');
-    assert.strictEqual(pageRes.data.length, 2);
+    assert.strictEqual(pageRes.data.data.length, 2);
+    assert.strictEqual(pageRes.data.total, 4);
+    assert.strictEqual(pageRes.data.totalPages, 2);
     
     const page2Res = await request(server, 'GET', '/api/products?_page=2&_limit=2');
-    assert.strictEqual(page2Res.data.length, 2);
+    assert.strictEqual(page2Res.data.data.length, 2);
     
     // Test: Combinación filtro + sort + page
     const comboRes = await request(server, 'GET', '/api/products?category=fruit&_sort=name&_order=asc&_page=1&_limit=2');
-    assert.strictEqual(comboRes.data.length, 2);
-    assert.strictEqual(comboRes.data[0].name, 'Apple');
+    assert.strictEqual(comboRes.data.data.length, 2);
+    assert.strictEqual(comboRes.data.data[0].name, 'Apple');
     
     console.log('[HTTP Integration] Query parameters tests passed');
     
