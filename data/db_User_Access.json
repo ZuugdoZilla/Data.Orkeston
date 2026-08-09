@@ -1,0 +1,31 @@
+{
+  "users": [
+    {
+      "id": "86baefcb-9653-4244-895b-00fad5c962c1",
+      "alias": "admin_user",
+      "email": "admin@example.com",
+      "password": "hashed_password_123",
+      "createdAt": "2026-08-08T10:00:00Z",
+      "role": "admin",
+      "status": "habilitado"
+    },
+    {
+      "id": "01099365-c227-437e-a970-f95e693f85c3",
+      "alias": "john_doe",
+      "email": "john@example.com",
+      "password": "hashed_pass_456",
+      "createdAt": "2026-08-08T11:30:00Z",
+      "role": "usuario",
+      "status": "habilitado"
+    },
+    {
+      "id": "86baefcb-9653-4244-895b-00fad5c962c1",
+      "alias": "admin_user",
+      "email": "admin@example.com",
+      "password": "hashed_password_123",
+      "createdAt": "2026-08-08T10:00:00Z",
+      "role": "admin",
+      "status": "habilitado"
+    }
+  ]
+}

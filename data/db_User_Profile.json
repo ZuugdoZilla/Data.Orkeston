@@ -1,0 +1,13 @@
+{
+  "profiles": [
+    {
+      "id": "33378239-6445-41d8-8321-98cd6dbfd2a8",
+      "userId": "86baefcb-9653-4244-895b-00fad5c962c9",
+      "firstName": "Admin",
+      "lastName": "User",
+      "phone": "+52 555 123 4567",
+      "avatar": "/avatars/admin.png",
+      "bio": "System administrator"
+    }
+  ]
+}

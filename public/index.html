@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSON Engine API - Documentation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          <span>JSON Engine API</span>
+        </div>
+        <span class="version">v1.0.0</span>
+      </div>
+      <div class="header-right">
+        <div class="server-status" id="serverStatus">
+          <span class="status-dot"></span>
+          <span class="status-text">Conectando...</span>
+        </div>
+        <input type="text" id="baseUrl" class="base-url-input" value="http://localhost:3000" placeholder="Base URL">
+      </div>
+    </header>
+
+    <div class="main-container">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <h3>Colecciones</h3>
+          <input type="text" id="searchCollections" class="search-input" placeholder="Buscar...">
+        </div>
+        <div class="sidebar-content" id="collectionsTree">
+          <div class="loading">Cargando...</div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="content">
+        <!-- API Info -->
+        <section class="api-info" id="apiInfo">
+          <h1>JSON Engine REST API</h1>
+          <p class="api-description">
+            Motor de almacenamiento JSON con API REST completa. Soporta múltiples bases de datos,
+            operaciones CRUD, filtrado, ordenamiento y paginación.
+          </p>
+          
+          <div class="info-cards">
+            <div class="info-card">
+              <div class="info-icon">📦</div>
+              <div class="info-content">
+                <h4>Bases de Datos</h4>
+                <span id="dbCount">-</span>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="info-icon">📁</div>
+              <div class="info-content">
+                <h4>Colecciones</h4>
+                <span id="collectionCount">-</span>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="info-icon">⚡</div>
+              <div class="info-content">
+                <h4>Latencia</h4>
+                <span id="latency">-</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Endpoints Section -->
+        <section class="endpoints-section" id="endpointsSection">
+          <h2>Endpoints</h2>
+          <div id="endpointsList"></div>
+        </section>
+
+        <!-- Request Tester -->
+        <section class="request-tester" id="requestTester">
+          <div class="tester-header">
+            <h2>Probar API</h2>
+            <button class="btn btn-secondary" onclick="clearTester()">Limpiar</button>
+          </div>
+          
+          <div class="request-builder">
+            <div class="request-row">
+              <select id="requestMethod" class="method-select">
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="PATCH">PATCH</option>
+                <option value="DELETE">DELETE</option>
+              </select>
+              <input type="text" id="requestUrl" class="url-input" placeholder="/api/db/user_access/users">
+              <button class="btn btn-primary" onclick="sendRequest()">
+                <span>Enviar</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+              </button>
+            </div>
+
+            <div class="request-tabs">
+              <button class="tab-btn active" data-tab="body">Body</button>
+              <button class="tab-btn" data-tab="headers">Headers</button>
+              <button class="tab-btn" data-tab="params">Query Params</button>
+            </div>
+
+            <div class="tab-content" id="tabBody">
+              <textarea id="requestBody" class="code-editor" placeholder='{
+  "name": "John Doe",
+  "email": "john@example.com"
+}'></textarea>
+            </div>
+
+            <div class="tab-content hidden" id="tabHeaders">
+              <div class="key-value-editor" id="headersEditor">
+                <div class="kv-row">
+                  <input type="text" placeholder="Header" value="Content-Type">
+                  <input type="text" placeholder="Value" value="application/json">
+                  <button class="btn-icon" onclick="removeKvRow(this)">×</button>
+                </div>
+              </div>
+              <button class="btn btn-sm" onclick="addKvRow('headersEditor')">+ Agregar Header</button>
+            </div>
+
+            <div class="tab-content hidden" id="tabParams">
+              <div class="key-value-editor" id="paramsEditor">
+                <div class="kv-row">
+                  <input type="text" placeholder="Parámetro">
+                  <input type="text" placeholder="Valor">
+                  <button class="btn-icon" onclick="removeKvRow(this)">×</button>
+                </div>
+              </div>
+              <button class="btn btn-sm" onclick="addKvRow('paramsEditor')">+ Agregar Parámetro</button>
+            </div>
+          </div>
+
+          <div class="response-section">
+            <div class="response-header">
+              <h3>Respuesta</h3>
+              <div class="response-meta" id="responseMeta"></div>
+            </div>
+            <pre class="response-body" id="responseBody">// La respuesta aparecerá aquí</pre>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js?v=2"></script>
+</body>
+</html>
