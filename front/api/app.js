@@ -114,7 +114,7 @@ class ApiDocumentation {
       // Header
       const header = document.createElement('div');
       header.className = 'db-header expanded';
-      header.innerHTML = '<span class="icon">📦</span><span class="name">' + displayName + '</span><span class="arrow">▶</span>';
+      header.innerHTML = '<span class="name">' + displayName + '</span><span class="arrow">▶</span>';
       
       const that = this;
       header.addEventListener('click', function() {

@@ -9,11 +9,6 @@
       "id": "5cd84292-6a3f-4697-b76b-a0dfb862f51f",
       "name": "Bob",
       "age": 25
-    },
-    {
-      "id": "755fe470-6c8a-4d49-bd36-d983d6b1bb70",
-      "name": "Test",
-      "email": "test@test.com"
     }
   ]
 }
