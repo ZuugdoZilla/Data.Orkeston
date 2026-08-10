@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JSON Engine API - Documentation</title>
-  <link rel="stylesheet" href="styles.css">
+  <title>Data Orkeston - API Client</title>
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <div class="app-container">
@@ -12,146 +12,317 @@
     <header class="header">
       <div class="header-left">
         <div class="logo">
-         <span>Data Orkeston</span>
+          <span>Data Orkeston</span>
         </div>
-       
-      </div>
-      <div class="header-right">
         <div class="server-status" id="serverStatus">
           <span class="status-dot"></span>
           <span class="status-text">Conectando...</span>
         </div>
+      </div>
+      <div class="header-right">
+        <div class="info-badges">
+          <span class="info-badge" id="dbBadge">DB: <strong>-</strong></span>
+          <span class="info-badge" id="latencyBadge">Latencia: <strong>-</strong></span>
+        </div>
         <input type="text" id="baseUrl" class="base-url-input" value="http://localhost:3000" placeholder="Base URL">
+        <div class="header-divider"></div>
+      
+        <button class="settings-btn" onclick="openSettings()" title="Configuración">⚙</button>
+        <div class="user-avatar">Zu</div>
       </div>
     </header>
 
     <div class="main-container">
-      <!-- Sidebar -->
-      <aside class="sidebar">
-        <div class="sidebar-header">
-          <h3>Colecciones</h3>
-          <input type="text" id="searchCollections" class="search-input" placeholder="Buscar...">
-        </div>
-        <div class="sidebar-content" id="collectionsTree">
-          <div class="loading">Cargando...</div>
-        </div>
-      </aside>
+      <!-- Left Rail -->
+      <nav class="rail">
+        <button class="rail-btn active" id="railRest" onclick="switchView('rest')" title="REST API">
+          <span class="rail-icon">⇄</span>
+          <span class="rail-label">REST</span>
+        </button>
+        <button class="rail-btn" id="railWss" onclick="switchView('wss')" title="WebSocket">
+          <span class="rail-icon">≈</span>
+          <span class="rail-label">WSS</span>
+        </button>
+        <div class="rail-spacer"></div>
+        <button class="rail-btn" onclick="location.reload()" title="Recargar">
+          <span class="rail-icon">↻</span>
+        </button>
+      </nav>
 
-      <!-- Main Content -->
-      <main class="content">
-        <!-- API Info -->
-        <section class="api-info" id="apiInfo">
-          <div class="info-cards">
-            <div class="info-card">
-             
-              <div class="info-content">
-                <h4>Bases de Datos</h4>
-                <span id="dbCount">-</span>
-              </div>
-            </div>
-            <div class="info-card">
-              
-              <div class="info-content">
-                <h4>Colecciones</h4>
-                <span id="collectionCount">-</span>
-              </div>
-            </div>
-            <div class="info-card">
-             
-              <div class="info-content">
-                <h4>Latencia</h4>
-                <span id="latency">-</span>
-              </div>
+      <!-- REST View -->
+      <div class="rest-view" id="restView">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <div class="sidebar-tabs">
+            <button class="sidebar-tab active" data-tab="collections" onclick="switchSidebarTab('collections')">Colecciones</button>
+            <button class="sidebar-tab" data-tab="history" onclick="switchSidebarTab('history')">Historial</button>
+          </div>
+          <div class="sidebar-search">
+            <input type="text" id="searchCollections" class="search-input" placeholder="Buscar...">
+          </div>
+          <div class="sidebar-content" id="collectionsTree">
+            <div class="loading">Cargando...</div>
+          </div>
+          <div class="sidebar-content hidden" id="historyList">
+            <div class="empty-state">
+              <span class="icon">⏱</span>
+              <span class="text">Sin historial</span>
             </div>
           </div>
-        </section>
+        </aside>
 
-       
-
-        <!-- Request Tester -->
-        <section class="request-tester" id="requestTester">
-          <div class="selected-collection" id="selectedCollection" style="display: none;">
-            <span class="selected-icon">📂</span>
-            <span class="selected-name" id="selectedCollectionName"></span>
-          </div>
-          <div class="tester-header">
-            <h2>Probar API</h2>
-            <button class="btn btn-secondary" onclick="clearTester()">Limpiar</button>
-          </div>
-          
-          <div class="request-builder">
-            <div class="request-row">
-              <select id="requestMethod" class="method-select">
-                <option value="GET">GET</option>
-                <option value="POST">POST</option>
-                <option value="PUT">PUT</option>
-                <option value="PATCH">PATCH</option>
-                <option value="DELETE">DELETE</option>
-              </select>
-              <input type="text" id="requestUrl" class="url-input" placeholder="/api/db/user_access/users">
-              <button class="btn btn-primary" onclick="sendRequest()">
-                <span>Enviar</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <line x1="22" y1="2" x2="11" y2="13"></line>
-                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                </svg>
-              </button>
+        <!-- Workspace -->
+        <main class="workspace">
+          <!-- Request Tabs -->
+          <div class="request-tabs-bar" id="requestTabsBar">
+            <div class="tabs-container" id="tabsContainer">
+              <!-- Tabs will be added here dynamically -->
             </div>
-
-            <div class="request-tabs">
-              <button class="tab-btn active" data-tab="body">Body</button>
-              <button class="tab-btn" data-tab="headers">Headers</button>
-              <button class="tab-btn" data-tab="params">Query Params</button>
-            </div>
-
-            <div class="tab-content" id="tabBody">
-              <textarea id="requestBody" class="code-editor" placeholder='{
-  "name": "John Doe",
-  "email": "john@example.com"
-}'></textarea>
-            </div>
-
-            <div class="tab-content hidden" id="tabHeaders">
-              <div class="key-value-editor" id="headersEditor">
-                <div class="kv-row">
-                  <input type="text" placeholder="Header" value="Content-Type">
-                  <input type="text" placeholder="Value" value="application/json">
-                  <button class="btn-icon" onclick="removeKvRow(this)">×</button>
-                </div>
-              </div>
-              <button class="btn btn-sm" onclick="addKvRow('headersEditor')">+ Agregar Header</button>
-            </div>
-
-            <div class="tab-content hidden" id="tabParams">
-              <div class="key-value-editor" id="paramsEditor">
-                <div class="kv-row">
-                  <input type="text" placeholder="Parámetro">
-                  <input type="text" placeholder="Valor">
-                  <button class="btn-icon" onclick="removeKvRow(this)">×</button>
-                </div>
-              </div>
-              <button class="btn btn-sm" onclick="addKvRow('paramsEditor')">+ Agregar Parámetro</button>
-            </div>
+            <button class="tab-add-btn" onclick="addNewTab()" title="Nueva pestaña">+</button>
           </div>
 
-          <div class="response-section">
-            <div class="response-header">
-              <h3>Respuesta</h3>
-              <div class="response-meta" id="responseMeta"></div>
+          <!-- Active Tab Content -->
+          <div class="tab-content-area" id="tabContentArea">
+            <!-- Empty State -->
+            <div class="workspace-empty" id="workspaceEmpty">
+              <div class="empty-icon">{ }</div>
+              <div class="empty-text">Selecciona una colección para comenzar</div>
+              <div class="empty-hint">⌘ + Click para abrir en nueva pestaña</div>
             </div>
-            <pre class="response-body" id="responseBody">// La respuesta aparecerá aquí</pre>
           </div>
-        </section>
+        </main>
+      </div>
 
-         <!-- Endpoints Section -->
-        <section class="endpoints-section" id="endpointsSection">
-          <h2>Endpoints</h2>
-          <div id="endpointsList"></div>
-        </section>
-      </main>
+      <!-- WSS View -->
+      <div class="wss-view hidden" id="wssView">
+        <aside class="sidebar">
+          <div class="sidebar-header-simple">
+            <h4>PROTOCOLO</h4>
+          </div>
+          <div class="protocol-list">
+            <button class="protocol-btn active">WebSocket</button>
+            <button class="protocol-btn">Socket.IO</button>
+            <button class="protocol-btn">SSE</button>
+          </div>
+          <div class="sidebar-header-simple">
+            <h4>RECIENTES</h4>
+          </div>
+          <div class="recent-list" id="wsRecentList">
+            <div class="empty-state small">
+              <span class="text">Sin conexiones recientes</span>
+            </div>
+          </div>
+        </aside>
+
+        <main class="workspace wss-workspace">
+          <div class="wss-url-bar">
+            <span class="wss-protocol">WSS</span>
+            <input type="text" id="wssUrl" class="wss-url-input" placeholder="wss://echo.websocket.org">
+            <button class="btn btn-primary" id="wssConnectBtn" onclick="toggleWsConnection()">Conectar</button>
+          </div>
+          <div class="wss-status-bar">
+            <span class="wss-status disconnected" id="wssStatus">
+              <span class="status-indicator"></span>
+              Desconectado
+            </span>
+            <span class="wss-protocol-label">WebSocket</span>
+            <button class="btn btn-sm btn-secondary" onclick="clearWsLog()">Limpiar</button>
+          </div>
+          <div class="wss-log" id="wssLog">
+            <div class="empty-state">
+              <span class="icon">≈</span>
+              <span class="text">Sin mensajes</span>
+              <span class="hint">Conecta y envía un mensaje para iniciar</span>
+            </div>
+          </div>
+          <div class="wss-input-bar">
+            <textarea id="wssMessage" class="wss-message-input" placeholder="Mensaje a enviar..."></textarea>
+            <button class="btn btn-primary" onclick="sendWsMessage()">Enviar ▲</button>
+          </div>
+        </main>
+      </div>
     </div>
   </div>
 
-  <script src="app.js?v=2"></script>
+  <!-- Tab Template -->
+  <template id="tabContentTemplate">
+    <div class="tab-panel" data-tab-id="">
+      <!-- URL Bar -->
+      <div class="url-bar">
+        <div class="method-dropdown">
+          <button class="method-btn" onclick="toggleMethodMenu(this)">
+            <span class="method-text">GET</span>
+            <span class="method-arrow">▼</span>
+          </button>
+          <div class="method-menu hidden">
+            <button data-method="GET" onclick="selectMethod(this, 'GET')">GET</button>
+            <button data-method="POST" onclick="selectMethod(this, 'POST')">POST</button>
+            <button data-method="PUT" onclick="selectMethod(this, 'PUT')">PUT</button>
+            <button data-method="PATCH" onclick="selectMethod(this, 'PATCH')">PATCH</button>
+            <button data-method="DELETE" onclick="selectMethod(this, 'DELETE')">DELETE</button>
+          </div>
+        </div>
+        <div class="url-input-wrapper">
+          <input type="text" class="url-input" placeholder="https://api.example.com/endpoint">
+        </div>
+        <button class="btn btn-primary send-btn" onclick="sendTabRequest(this)">
+          <span>Send</span>
+          <span class="send-icon">▶</span>
+        </button>
+      </div>
+
+      <!-- Panel Tabs -->
+      <div class="panel-tabs">
+        <button class="panel-tab active" data-panel="params" onclick="switchPanelTab(this, 'params')">Params<span class="badge params-count hidden">0</span></button>
+        <button class="panel-tab" data-panel="headers" onclick="switchPanelTab(this, 'headers')">Headers<span class="badge headers-count">1</span></button>
+        <button class="panel-tab" data-panel="body" onclick="switchPanelTab(this, 'body')">Body<span class="badge body-count hidden">0</span></button>
+        <button class="panel-tab" data-panel="auth" onclick="switchPanelTab(this, 'auth')">Auth<span class="badge auth-count hidden">0</span></button>
+        <button class="panel-tab" data-panel="pre" onclick="switchPanelTab(this, 'pre')">Pre Script</button>
+        <button class="panel-tab" data-panel="post" onclick="switchPanelTab(this, 'post')">Post Script</button>
+      </div>
+
+      <!-- Panel Content -->
+      <div class="panel-content">
+        <div class="panel params-panel">
+          <div class="param-rows"></div>
+          <button class="add-param-btn" onclick="addParamRow(this)">+ Add parameter</button>
+        </div>
+        <div class="panel headers-panel hidden">
+          <div class="header-rows">
+            <div class="param-row">
+              <input type="checkbox" checked>
+              <input type="text" class="param-key" value="Content-Type" placeholder="header">
+              <input type="text" class="param-value" value="application/json" placeholder="value">
+              <button class="remove-btn" onclick="removeParamRow(this)">×</button>
+            </div>
+          </div>
+          <button class="add-param-btn" onclick="addHeaderRow(this)">+ Add header</button>
+        </div>
+        <div class="panel body-panel hidden">
+          <textarea class="body-editor" placeholder='{"key": "value"}'></textarea>
+        </div>
+        <div class="panel auth-panel hidden">
+          <div class="auth-types">
+            <button class="auth-type-btn" data-auth="none" onclick="selectAuthType(this, 'none')">None</button>
+            <button class="auth-type-btn active" data-auth="bearer" onclick="selectAuthType(this, 'bearer')">Bearer</button>
+            <button class="auth-type-btn" data-auth="basic" onclick="selectAuthType(this, 'basic')">Basic</button>
+            <button class="auth-type-btn" data-auth="apikey" onclick="selectAuthType(this, 'apikey')">API Key</button>
+          </div>
+          <div class="auth-content">
+            <div class="auth-bearer">
+              <div class="auth-field">
+                <label>Token</label>
+                <input type="text" class="auth-token" placeholder="Enter token...">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="panel pre-panel hidden script-panel">
+          <div class="script-hint">
+            <span class="lang">JavaScript</span>
+            <span class="sep">·</span>
+            <span>runs before the request is sent</span>
+          </div>
+          <textarea class="script-editor pre-script" spellcheck="false" placeholder="// write a pre-request script…"></textarea>
+        </div>
+        <div class="panel post-panel hidden script-panel">
+          <div class="script-hint">
+            <span class="lang">JavaScript</span>
+            <span class="sep">·</span>
+            <span>runs after the response is received · assertions with test() & expect()</span>
+          </div>
+          <textarea class="script-editor post-script" spellcheck="false" placeholder="// write tests against the response…"></textarea>
+        </div>
+      </div>
+
+      <!-- Response Section -->
+      <div class="response-section">
+        <div class="response-bar">
+          <span class="response-status"></span>
+          <span class="response-time"></span>
+          <span class="response-size"></span>
+          <div class="response-tabs">
+            <button class="response-tab active" onclick="switchResponseTab(this, 'body')">Body</button>
+            <button class="response-tab" onclick="switchResponseTab(this, 'headers')">Headers</button>
+          </div>
+        </div>
+        <div class="response-body-panel">
+          <pre class="response-body">// Send a request to see the response</pre>
+        </div>
+        <div class="response-headers-panel hidden">
+          <div class="response-headers-list"></div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- Settings Modal -->
+  <div class="settings-modal hidden" id="settingsModal" onclick="closeSettingsOnBackdrop(event)">
+    <div class="settings-panel" onclick="event.stopPropagation()">
+      <div class="settings-header">
+        <h2>Configuración</h2>
+        <button class="settings-close" onclick="closeSettings()">×</button>
+      </div>
+      <div class="settings-content">
+        <div class="settings-section">
+          <div class="settings-section-title">APARIENCIA</div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-row-label">Color de acento</div>
+              <div class="settings-row-hint">Personaliza el color principal de la interfaz</div>
+            </div>
+          </div>
+          <div class="settings-accent-grid" id="settingsAccentGrid">
+            <button class="settings-accent-btn active" data-color="#6b4ef0" style="background:#6b4ef0" onclick="setAccentColor('#6b4ef0')"></button>
+            <button class="settings-accent-btn" data-color="#3b82f6" style="background:#3b82f6" onclick="setAccentColor('#3b82f6')"></button>
+            <button class="settings-accent-btn" data-color="#1f9d57" style="background:#1f9d57" onclick="setAccentColor('#1f9d57')"></button>
+            <button class="settings-accent-btn" data-color="#d29922" style="background:#d29922" onclick="setAccentColor('#d29922')"></button>
+            <button class="settings-accent-btn" data-color="#e5484d" style="background:#e5484d" onclick="setAccentColor('#e5484d')"></button>
+            <button class="settings-accent-btn" data-color="#8e4ec6" style="background:#8e4ec6" onclick="setAccentColor('#8e4ec6')"></button>
+            <button class="settings-accent-btn" data-color="#0d9488" style="background:#0d9488" onclick="setAccentColor('#0d9488')"></button>
+            <button class="settings-accent-btn" data-color="#ec4899" style="background:#ec4899" onclick="setAccentColor('#ec4899')"></button>
+            <button class="settings-accent-btn" data-color="#64748b" style="background:#64748b" onclick="setAccentColor('#64748b')"></button>
+            <button class="settings-accent-btn" data-color="#1c2024" style="background:#1c2024" onclick="setAccentColor('#1c2024')"></button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-section-title">PREFERENCIAS</div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-row-label">Auto-enviar GET</div>
+              <div class="settings-row-hint">Enviar automáticamente al seleccionar colección</div>
+            </div>
+            <button class="settings-toggle active" id="autoSendToggle" onclick="toggleAutoSend()"></button>
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-row-label">Guardar historial</div>
+              <div class="settings-row-hint">Mantener historial de requests</div>
+            </div>
+            <button class="settings-toggle active" id="saveHistoryToggle" onclick="toggleSaveHistory()"></button>
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-row-label">JSON formateado</div>
+              <div class="settings-row-hint">Mostrar respuestas JSON con formato</div>
+            </div>
+            <button class="settings-toggle active" id="formatJsonToggle" onclick="toggleFormatJson()"></button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-section-title">CONEXIÓN</div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-row-label">Timeout (ms)</div>
+              <div class="settings-row-hint">Tiempo máximo de espera para requests</div>
+            </div>
+            <input type="number" class="base-url-input" style="width:80px" value="30000" id="timeoutInput">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=7"></script>
 </body>
 </html>
