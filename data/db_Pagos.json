@@ -9,6 +9,12 @@
       "id": "5cd84292-6a3f-4697-b76b-a0dfb862f51f",
       "name": "Bob",
       "age": 25
+    },
+    {
+      "id": "62df5a98-a8da-4476-8c6f-550147fb0d00",
+      "amount": 150,
+      "status": "pending",
+      "user": "Emma"
     }
   ]
 }

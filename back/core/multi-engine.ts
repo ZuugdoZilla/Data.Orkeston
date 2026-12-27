@@ -3,6 +3,7 @@ import { FileSystemAdapter } from '../adapters/filesystem.ts';
 import { JsonEngine } from './engine.ts';
 import { readdir } from 'node:fs/promises';
 import { join, basename } from 'node:path';
+import type { GlobalSearchResult } from './search.ts';
 
 export interface DatabaseConfig {
   name: string;
@@ -127,5 +128,25 @@ export class MultiDatabaseEngine {
     console.log(`[MultiDB] Reload complete: ${added.length} added, ${removed.length} removed`);
     
     return { added, removed, total: this.databases.size };
+  }
+
+  // Búsqueda global en todas las bases de datos
+  searchGlobal(query: string, collections?: string[]): GlobalSearchResult[] {
+    const results: GlobalSearchResult[] = [];
+    
+    for (const [dbName, engine] of this.databases) {
+      const dbResults = engine.searchGlobal(query, collections);
+      
+      // Enriquecer resultados con nombre de BD
+      for (const result of dbResults) {
+        results.push({
+          ...result,
+          database: dbName,
+          collection: result.collection
+        });
+      }
+    }
+    
+    return results;
   }
 }

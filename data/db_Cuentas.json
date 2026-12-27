@@ -9,6 +9,12 @@
       "id": "5cd84292-6a3f-4697-b76b-a0dfb862f51f",
       "name": "Bob",
       "age": 25
+    },
+    {
+      "id": "f37370f0-25bb-405f-a8ab-73e322936371",
+      "name": "Emma",
+      "age": 27,
+      "email": "emma@example.com"
     }
   ]
 }

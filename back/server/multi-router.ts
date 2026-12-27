@@ -39,6 +39,47 @@ export const handleMultiDbRequest = async (
       }
     }
 
+    // Ruta especial: Búsqueda Global
+    // GET /api/_search?q=texto&collections=col1,col2
+    if (pathParts[0] === 'api' && pathParts[1] === '_search' && method === 'GET') {
+      const query = url.searchParams.get('q');
+      if (!query) {
+        return sendJson(res, 400, { error: 'Missing query parameter: q' });
+      }
+      
+      const collectionsParam = url.searchParams.get('collections');
+      const collections = collectionsParam 
+        ? collectionsParam.split(',').map(c => c.trim())
+        : undefined;
+      
+      const results = multiEngine.searchGlobal(query, collections);
+      return sendJson(res, 200, {
+        query,
+        results,
+        totalMatches: results.reduce((sum, r) => sum + r.total, 0),
+      });
+    }
+
+    // Ruta especial: Stats de una colección en una BD específica
+    // GET /api/_stats/{dbName}/{collection}
+    if (pathParts[0] === 'api' && pathParts[1] === '_stats' && pathParts.length >= 3) {
+      const dbName = pathParts[2];
+      const collection = pathParts[3];
+      
+      const engine = multiEngine.getDatabase(dbName);
+      if (!engine) {
+        return sendJson(res, 404, { 
+          error: `Database '${dbName}' not found`,
+          available: multiEngine.listDatabases()
+        });
+      }
+      
+      if (method === 'GET') {
+        const stats = engine.getCollectionStats(collection);
+        return sendJson(res, 200, stats);
+      }
+    }
+
     // Rutas: /api/db/{dbName}/{collection}/:id
     if (pathParts[0] === 'api' && pathParts[1] === 'db' && pathParts.length >= 3) {
       const dbName = pathParts[2];
